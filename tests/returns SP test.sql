@@ -1,8 +1,3 @@
-/**==============================================================**/
-/**  TEST CALLS - uspReturnMotorbike (Si Yu)                     **/
-/**  Run everything below in one go so the variables carry over. **/
-/**==============================================================**/
-
 DECLARE @Status INT, @ExtraKm INT, @HoursLate DECIMAL(8,2), @TotalCost SMALLMONEY,
         @TestRentID INT, @NoCatRentID INT
 
