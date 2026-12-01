@@ -3,6 +3,9 @@
 /**  Run everything below in one go so the variables carry over. **/
 /**==============================================================**/
 
+USE MBikeRental
+GO
+
 DECLARE @Status INT, @ExtraKm INT, @HoursLate DECIMAL(8,2), @TotalCost SMALLMONEY,
         @TestRentID INT, @NoCatRentID INT
 
