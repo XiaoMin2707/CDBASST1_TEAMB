@@ -14,6 +14,7 @@ CREATE OR ALTER PROC RegisterMember
     @mem_email VARCHAR(50),
     @mem_licence_class VARCHAR(2)
 AS
+BEGIN
     -- Check required information
     IF @mem_nric IS NULL OR @mem_name IS NULL
        OR @mem_address IS NULL OR @mem_contact IS NULL
@@ -25,38 +26,52 @@ AS
        OR @mem_contact = ''
        OR @mem_email = ''
        OR @mem_licence_class = ''
-       PRINT 'Required member information is missing';
+    BEGIN
+        PRINT 'Required member information is missing';
         RETURN -101 -- Missing information
+    END
 
     -- Check NRIC format
     IF @mem_nric NOT LIKE '[STFGM][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Z]'
+    BEGIN
         PRINT 'Invalid NRIC format';
         RETURN -102 -- Invalid NRIC format
+    END
 
     -- Check duplicate NRIC
     IF EXISTS (SELECT * FROM Member WHERE mem_nric = @mem_nric)
+    BEGIN
         PRINT 'Duplicate NRIC';
         RETURN -103 -- Duplicate NRIC
+    END
 
     -- Check duplicate email
     IF EXISTS (SELECT * FROM Member WHERE mem_email = @mem_email)
+    BEGIN
         PRINT 'Duplicate email';
         RETURN -104 -- Duplicate email
+    END
 
     -- Check email format
     IF @mem_email NOT LIKE '%_@_%._%'
+    BEGIN
         PRINT 'Invalid email format';
         RETURN -105 -- Invalid email format
+    END
 
     -- Check DOB
     IF @mem_dob > GETDATE()
+    BEGIN
         PRINT 'Invalid Date of Birth';
         RETURN -106 -- Future DOB
+    END
 
     -- Check licence class
     IF @mem_licence_class NOT IN ('2B', '2A', '2')
+    BEGIN
         PRINT 'Invalid licence class';
         RETURN -107 -- Invalid licence class
+    END
 
     -- Generate Member ID
     DECLARE @mem_id CHAR(6)
@@ -76,10 +91,13 @@ AS
     )
 
     IF @@ERROR <> 0
+    BEGIN
         PRINT 'Error';
         RETURN -108 -- Insert error
+    END
 
-RETURN 0 -- Successful
+    RETURN 0 -- Successful
+END
 GO
 
 -- ==================================================
@@ -265,6 +283,7 @@ CREATE OR ALTER PROC UpdateMemberDetails
     @mem_email VARCHAR(50) = NULL,
     @mem_licence_class VARCHAR(2) = NULL
 AS
+BEGIN
     -- Check if member exists
     IF NOT EXISTS (SELECT * FROM Member WHERE mem_id = @mem_id)
         RETURN -201 -- Member does not exist
@@ -304,7 +323,8 @@ AS
     IF @@ERROR <> 0
         RETURN -206 -- Update error
 
-RETURN 0 -- Successful
+    RETURN 0 -- Successful
+END
 GO
 
 -- ==================================================
@@ -438,6 +458,7 @@ GO
 -- Stored Procedure 3: UpdateMemberStatus
 -- Purpose: Update membership status and effective date
 -- ==================================================
+
 CREATE OR ALTER PROCEDURE UpdateMemberStatus
     @mem_id CHAR(6),
     @mem_status VARCHAR(15)
@@ -621,5 +642,3 @@ SELECT mem_id, mem_name, mem_status,
 FROM Member
 WHERE mem_id = 'M00001'
 GO
-
-
