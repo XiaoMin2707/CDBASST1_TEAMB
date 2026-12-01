@@ -6,6 +6,17 @@
 -- Purpose: Register a new member
 -- ==================================================
 CREATE OR ALTER PROC RegisterMember
+<<<<<<< HEAD
+=======
+--SELECT * FROM Member;
+--SELECT * FROM BikeStation
+--SELECT * FROM BikeCategory;
+--SELECT * FROM Motorbike;
+--SELECT * FROM BikeRental;
+
+--Stored Procedure 1 --
+CREATE PROC RegisterMember
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
     @mem_nric CHAR(9),
     @mem_name VARCHAR(50),
     @mem_dob SMALLDATETIME,
@@ -71,7 +82,35 @@ BEGIN
     BEGIN
         PRINT 'Invalid licence class';
         RETURN -107 -- Invalid licence class
+<<<<<<< HEAD
     END
+=======
+        RETURN -101 -- -101 => missing information
+
+    -- Check NRIC format
+    IF @mem_nric NOT LIKE '[STFGM][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Z]'
+        RETURN -102 -- -102 => invalid NRIC format
+
+    -- Check duplicate NRIC
+    IF EXISTS (SELECT * FROM Member WHERE mem_nric = @mem_nric)
+        RETURN -103 -- -103 => duplicate NRIC
+
+    -- Check duplicate email
+    IF EXISTS (SELECT * FROM Member WHERE mem_email = @mem_email)
+        RETURN -104 -- -104 => duplicate email
+
+    -- Check email format
+    IF @mem_email NOT LIKE '%_@_%._%'
+        RETURN -105 -- -105 => invalid email format
+
+    -- Check DOB
+    IF @mem_dob > GETDATE()
+        RETURN -106 -- -106 => future DOB 
+
+    -- Check licence class
+    IF @mem_licence_class NOT IN ('2B', '2A', '2')
+        RETURN -107 -- -105 => invalid licence class
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
 
     -- Generate Member ID
     DECLARE @mem_id CHAR(6)
@@ -91,7 +130,10 @@ BEGIN
     )
 
     IF @@ERROR <> 0
+<<<<<<< HEAD
     BEGIN
+=======
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
         PRINT 'Error';
         RETURN -108 -- Insert error
     END
@@ -276,6 +318,16 @@ GO
 -- ==================================================
 
 CREATE OR ALTER PROC UpdateMemberDetails
+<<<<<<< HEAD
+=======
+        RETURN -108 -- -103 => insert error
+
+RETURN 0 -- 0 => successful
+GO
+
+--Stored Procedure 2--
+CREATE PROC UpdateMemberDetails
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
     @mem_id CHAR(6),
     @mem_name VARCHAR(50) = NULL,
     @mem_address VARCHAR(100) = NULL,
@@ -287,12 +339,20 @@ BEGIN
     -- Check if member exists
     IF NOT EXISTS (SELECT * FROM Member WHERE mem_id = @mem_id)
         RETURN -201 -- Member does not exist
+<<<<<<< HEAD
+=======
+        RETURN -201 -- -201 => member does not exist
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
 
     -- Check if there is information to update
     IF @mem_name IS NULL AND @mem_address IS NULL
        AND @mem_contact IS NULL AND @mem_email IS NULL
        AND @mem_licence_class IS NULL
         RETURN -202 -- No information provided
+<<<<<<< HEAD
+=======
+        RETURN -202 -- -202 => no information provided
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
 
     -- Check duplicate email
     IF @mem_email IS NOT NULL
@@ -305,11 +365,23 @@ BEGIN
     -- Check email format
     IF @mem_email IS NOT NULL AND @mem_email NOT LIKE '%_@_%._%'
         RETURN -204 -- Invalid email format
+<<<<<<< HEAD
+=======
+        RETURN -203 -- -203 => duplicate email
+
+    -- Check email format
+    IF @mem_email IS NOT NULL AND @mem_email NOT LIKE '%_@_%._%'
+        RETURN -204 -- -204 =>invalid email format
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
 
     -- Check licence class
     IF @mem_licence_class IS NOT NULL
        AND @mem_licence_class NOT IN ('2B', '2A', '2')
         RETURN -205 -- Invalid licence class
+<<<<<<< HEAD
+=======
+        RETURN -205 -- -205 => invalid licence class
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
 
     -- Update member information
     UPDATE Member
@@ -460,6 +532,16 @@ GO
 -- ==================================================
 
 CREATE OR ALTER PROCEDURE UpdateMemberStatus
+<<<<<<< HEAD
+=======
+        RETURN -206 -- -206 => update error
+
+RETURN 0 -- 0 => successful
+GO
+
+--Stored Procedure 3--
+CREATE PROCEDURE UpdateMemberStatus
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
     @mem_id CHAR(6),
     @mem_status VARCHAR(15)
 AS
@@ -472,6 +554,10 @@ BEGIN
     BEGIN
         PRINT 'Member does not exist.'
         RETURN -301 -- Member does not exist
+<<<<<<< HEAD
+=======
+        RETURN -301 -- -301 => member deos not exist
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
     END
 
     -- Check valid membership status
@@ -480,6 +566,10 @@ BEGIN
     BEGIN
         PRINT 'Invalid membership status.'
         RETURN -302 -- Invalid status
+<<<<<<< HEAD
+=======
+        RETURN -302 -- -302 => invalid status
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
     END
 
     -- Check if status is already the same
@@ -494,6 +584,13 @@ BEGIN
     END
 
     -- Update membership status and effective date
+<<<<<<< HEAD
+=======
+        RETURN -303 -- -303 => status same
+    END
+
+    -- Update membership status
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
     UPDATE Member
     SET mem_status = @mem_status,
         mem_status_effective_date = GETDATE()
@@ -642,3 +739,16 @@ SELECT mem_id, mem_name, mem_status,
 FROM Member
 WHERE mem_id = 'M00001'
 GO
+<<<<<<< HEAD
+=======
+
+
+        RETURN -304 -- -304 => update error
+    END
+
+    PRINT 'Member status updated successfully.'
+    RETURN 0 -- => successful 
+END
+GO
+
+>>>>>>> b91ef19e64046024908b87d8eabe154a0e2808fa
