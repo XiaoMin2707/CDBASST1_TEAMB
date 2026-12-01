@@ -1,7 +1,3 @@
-/** TEST CALLS - uspAddMotorbike **/
-BEGIN TRAN
-DECLARE @Status INT, @ExistingPlate VARCHAR(8)
-SELECT TOP 1 @ExistingPlate = bike_plate_number FROM Motorbike
 
 EXEC @Status = uspAddMotorbike NULL, 'FBA1234A', 'Honda', 'Test', 150, 'C1', 'S01'
 SELECT 'Test 1 (-601 missing info)' AS Test, @Status AS Status
