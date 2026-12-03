@@ -1,96 +1,202 @@
--- Ng Sook Min Calista
--- S10268653F
--- task:handle the bikes available to rent
-/*SELECT* FROM BikeCategory
-SELECT* FROM Motorbike
-SELECT* FROM BikeStation*/ 
+/**  Student Name : Ng Sook Min Calista                          **/
+/**  Student ID   : S10268653F                                   **/
+/**  Objects      : uspAddMotorbike     (INSERT on Motorbike)    **/
+/**                 uspUpdateBikeStatus (UPDATE on Motorbike)    **/
+/**                                                              **/
+/**  Team conventions used:                                      **/
+/**   - rent_total_cost = 0 means a rental is not yet returned   **/
+/**   - 'Not Available' is set/cleared by the BikeRental         **/
+/**     triggers when a bike is booked/returned/cancelled, so    **/
+/**     staff cannot set it manually here                        **/
 
+
+
+/**  uspAddMotorbike                                             **/
+/**  Adds a new motorbike to the fleet as 'Available'.           **/
+/**                                                              **/
+/**  Status values:                                              **/
+/**     0   successful                                           **/
+/**   -601  missing information                                  **/
+/**   -602  duplicate bike ID                                    **/
+/**   -603  duplicate plate number                               **/
+/**   -604  category does not exist                              **/
+/**   -605  station does not exist                               **/
+/**   -606  engine cc is not more than 0                         **/
+/**   -607  engine cc does not match the category licence class  **/
+/**   -608  insert error                                         **/
 DROP PROCEDURE IF EXISTS uspAddMotorbike;
 GO
 
 CREATE PROC uspAddMotorbike
-    @BikeID CHAR(5), @PlateNumber VARCHAR(8), @Brand VARCHAR(15),
-    @Model VARCHAR(20), @EngineCC DECIMAL(5,1),
-    @CategoryID CHAR(2), @StationID CHAR(3)
+    @BikeID CHAR(5),            -- new bike ID, e.g. 'B0009'
+    @PlateNumber VARCHAR(8),    -- licence plate, must be unique
+    @Brand VARCHAR(15),
+    @Model VARCHAR(20),
+    @EngineCC DECIMAL(5,1),
+    @CategoryID CHAR(2),        -- must exist in BikeCategory
+    @StationID CHAR(3)          -- must exist in BikeStation
 AS
+    DECLARE @CatLicence VARCHAR(2)
+
+    /** Check 1: all information must be supplied **/
     IF @BikeID IS NULL OR @PlateNumber IS NULL OR @Brand IS NULL OR @Model IS NULL
        OR @EngineCC IS NULL OR @CategoryID IS NULL OR @StationID IS NULL
-        RETURN -601 -- -601 => missing information
+    BEGIN
+        PRINT 'Error: All bike details (ID, plate, brand, model, engine cc, category, station) are required.'
+        RETURN -601
+    END
 
+    /** Check 2: bike ID must be new **/
     IF EXISTS (SELECT * FROM Motorbike WHERE bike_id = @BikeID)
-        RETURN -602 -- -602 => duplicate bike ID
+    BEGIN
+        PRINT 'Error: Bike ID ' + @BikeID + ' already exists.'
+        RETURN -602
+    END
 
+    /** Check 3: plate number must be unique **/
     IF EXISTS (SELECT * FROM Motorbike WHERE bike_plate_number = @PlateNumber)
-        RETURN -603 -- -603 => duplicate plate number
+    BEGIN
+        PRINT 'Error: Plate number ' + @PlateNumber + ' is already registered to another bike.'
+        RETURN -603
+    END
 
+    /** Check 4: category must exist **/
     IF NOT EXISTS (SELECT * FROM BikeCategory WHERE cat_id = @CategoryID)
-        RETURN -604 -- -604 => category does not exist
+    BEGIN
+        PRINT 'Error: Bike category ' + @CategoryID + ' does not exist.'
+        RETURN -604
+    END
 
+    /** Check 5: station must exist **/
     IF NOT EXISTS (SELECT * FROM BikeStation WHERE stat_id = @StationID)
-        RETURN -605 -- -605 => station does not exist
+    BEGIN
+        PRINT 'Error: Bike station ' + @StationID + ' does not exist.'
+        RETURN -605
+    END
 
+    /** Check 6: engine cc must be positive **/
     IF @EngineCC <= 0
-        RETURN -606 -- -606 => invalid engine cc
+    BEGIN
+        PRINT 'Error: Engine cc must be more than 0.'
+        RETURN -606
+    END
 
-    -- Optional: engine cc must match the category's licence class
-    -- (2B up to 200cc, 2A 201-400cc, 2 above 400cc)
-    DECLARE @CatLicence VARCHAR(2)
+    /** Check 7: engine cc must fit the category's licence class **/
+    -- 2B: up to 200cc, 2A: 201-400cc, 2: above 400cc
     SELECT @CatLicence = cat_licence_class FROM BikeCategory WHERE cat_id = @CategoryID
     IF (@CatLicence = '2B' AND @EngineCC > 200)
        OR (@CatLicence = '2A' AND (@EngineCC <= 200 OR @EngineCC > 400))
        OR (@CatLicence = '2' AND @EngineCC <= 400)
-        RETURN -607 -- -607 => engine cc does not match category licence class
+    BEGIN
+        PRINT 'Error: ' + CAST(@EngineCC AS VARCHAR(10)) + 'cc does not match category '
+            + @CategoryID + ' (licence class ' + @CatLicence + ').'
+        RETURN -607
+    END
 
     INSERT INTO Motorbike (bike_id, bike_plate_number, bike_brand, bike_model,
                            bike_engine_cc, bike_status, bike_category, bike_station)
     VALUES (@BikeID, @PlateNumber, @Brand, @Model, @EngineCC,
             'Available', @CategoryID, @StationID)
 
+    /** Check 8: insert must succeed **/
     IF @@ERROR <> 0
-        RETURN -608 -- -608 => insert error
+    BEGIN
+        PRINT 'Error: Bike ' + @BikeID + ' could not be added.'
+        RETURN -608
+    END
 
-RETURN 0 -- 0 => successful
+    PRINT 'Bike ' + @BikeID + ' (' + @PlateNumber + ') added to station ' + @StationID + ' as Available.'
+RETURN 0
+GO
+
+
+/**  uspUpdateBikeStatus                                         **/
+/**  Staff change a bike's status: Available, Maintenance or     **/
+/**  Retired. 'Not Available' is handled by the triggers.        **/
+/**                                                              **/
+/**  Status values:                                              **/
+/**     0   successful                                           **/
+/**   -701  missing information                                  **/
+/**   -702  bike does not exist                                  **/
+/**   -703  invalid status                                       **/
+/**   -704  status is already the same                           **/
+/**   -705  bike has an unreturned rental (booked or out)        **/
+/**   -706  retired bike cannot change status                    **/
+/**   -707  update error                                         **/
+DROP PROCEDURE IF EXISTS uspUpdateBikeStatus;
 GO
 
 CREATE PROC uspUpdateBikeStatus
-    @BikeID CHAR(5),
-    @Status VARCHAR(15)
+    @BikeID CHAR(5),            -- bike to change
+    @Status VARCHAR(15)         -- Available / Maintenance / Retired
 AS
+    DECLARE @CurStatus VARCHAR(15)
+
+    /** Check 1: all information must be supplied **/
     IF @BikeID IS NULL OR @Status IS NULL
-        RETURN -701 -- -701 => missing information
+    BEGIN
+        PRINT 'Error: Bike ID and new status are required.'
+        RETURN -701
+    END
 
-    IF NOT EXISTS (SELECT * FROM Motorbike WHERE bike_id = @BikeID)
-        RETURN -702 -- -702 => bike does not exist
+    /** Check 2: bike must exist **/
+    SELECT @CurStatus = bike_status FROM Motorbike WHERE bike_id = @BikeID
+    IF @CurStatus IS NULL
+    BEGIN
+        PRINT 'Error: Bike ' + @BikeID + ' does not exist.'
+        RETURN -702
+    END
 
-    IF @Status NOT IN ('Available', 'Rented', 'Maintenance', 'Retired')
-        RETURN -703 -- -703 => invalid status
+    /** Check 3: only these statuses can be set by staff **/
+    IF @Status NOT IN ('Available', 'Maintenance', 'Retired')
+    BEGIN
+        PRINT 'Error: ''' + @Status + ''' is not valid. Use Available, Maintenance or Retired '
+            + '(Not Available is set automatically when a bike is booked).'
+        RETURN -703
+    END
 
-    IF EXISTS (SELECT * FROM Motorbike WHERE bike_id = @BikeID AND bike_status = @Status)
-        RETURN -704 -- -704 => status is already the same
+    /** Check 4: a retired bike is permanently out of service **/
+    IF @CurStatus = 'Retired'
+    BEGIN
+        PRINT 'Error: Bike ' + @BikeID + ' is retired and its status cannot be changed.'
+        RETURN -706
+    END
 
-    -- Cannot take a bike out of service while it has an unreturned rental
-    -- (team convention: rent_total_cost = 0 means not yet returned)
-    IF @Status IN ('Maintenance', 'Retired')
-       AND EXISTS (SELECT * FROM BikeRental
-                   WHERE rent_bikeid = @BikeID AND rent_total_cost = 0)
-        RETURN -705 -- -705 => bike has an unreturned rental
+    /** Check 5: no changes while the bike is booked or out on rental **/
+    -- Stops staff from freeing a booked bike (double booking)
+    -- or taking it out of service while a member has it
+    IF EXISTS (SELECT * FROM BikeRental
+               WHERE rent_bikeid = @BikeID AND rent_total_cost = 0)
+    BEGIN
+        PRINT 'Error: Bike ' + @BikeID + ' has an unreturned rental, so its status cannot be changed.'
+        RETURN -705
+    END
 
-    -- A retired bike is permanently out of service
-    IF EXISTS (SELECT * FROM Motorbike WHERE bike_id = @BikeID AND bike_status = 'Retired')
-        RETURN -706 -- -706 => retired bike cannot change status
+    /** Check 6: new status must be different **/
+    IF @CurStatus = @Status
+    BEGIN
+        PRINT 'Error: Bike ' + @BikeID + ' is already ' + @Status + '.'
+        RETURN -704
+    END
 
     UPDATE Motorbike
     SET bike_status = @Status
     WHERE bike_id = @BikeID
 
+    /** Check 7: update must succeed **/
     IF @@ERROR <> 0
-        RETURN -707 -- -707 => update error
+    BEGIN
+        PRINT 'Error: Status of bike ' + @BikeID + ' could not be updated.'
+        RETURN -707
+    END
 
-RETURN 0 -- 0 => successful
+    PRINT 'Bike ' + @BikeID + ' changed from ' + @CurStatus + ' to ' + @Status + '.'
+RETURN 0
 GO
 
 
-/** TEST CALLS - uspAddMotorbike **/
+/**  TEST  - uspAddMotorbike                                **/
+/**  Runs in a transaction and is rolled back at the end.        **/
 BEGIN TRAN
 DECLARE @Status INT, @ExistingPlate VARCHAR(8)
 SELECT TOP 1 @ExistingPlate = bike_plate_number FROM Motorbike
@@ -124,7 +230,8 @@ ROLLBACK
 GO
 
 
-/** TEST CALLS - uspUpdateBikeStatus **/
+/**  TEST - uspUpdateBikeStatus                            **/
+/**  Runs in a transaction and is rolled back at the end.        **/
 BEGIN TRAN
 DECLARE @Status INT, @TestBike CHAR(5), @TestBike2 CHAR(5)
 
@@ -146,24 +253,31 @@ EXEC @Status = uspUpdateBikeStatus 'B9999', 'Maintenance'
 SELECT 'Test 2 (-702 bike does not exist)' AS Test, @Status AS Status
 
 EXEC @Status = uspUpdateBikeStatus @TestBike, 'Broken'
-SELECT 'Test 3 (-703 invalid status)' AS Test, @Status AS Status
+SELECT 'Test 3a (-703 invalid status)' AS Test, @Status AS Status
+
+EXEC @Status = uspUpdateBikeStatus @TestBike, 'Not Available'
+SELECT 'Test 3b (-703 Not Available is trigger-only)' AS Test, @Status AS Status
 
 EXEC @Status = uspUpdateBikeStatus @TestBike, 'Available'
 SELECT 'Test 4 (-704 same status)' AS Test, @Status AS Status
 
--- Give @TestBike an unreturned rental (placeholders as per team convention)
+-- Give @TestBike a future booking (same placeholders as uspCreateReservation)
 INSERT INTO BikeRental (rent_start_date, rent_duration, rent_return_date,
                         rent_extra_km, rent_total_cost, rent_memberid, rent_bikeid)
-VALUES ('20261120 09:00', 2, '20261120 09:00', 0, 0, 'M00002', @TestBike)
+VALUES (DATEADD(HOUR, 9, CAST(DATEADD(DAY, 7, CAST(GETDATE() AS DATE)) AS SMALLDATETIME)),
+        2, '2079-06-06', 0, 0, 'M00002', @TestBike)
 
 EXEC @Status = uspUpdateBikeStatus @TestBike, 'Maintenance'
-SELECT 'Test 5 (-705 unreturned rental)' AS Test, @Status AS Status
+SELECT 'Test 5a (-705 booked bike -> Maintenance)' AS Test, @Status AS Status
 
-EXEC @Status = uspUpdateBikeStatus @TestBike, 'Rented'
-SELECT 'Test 6 (0 valid: Available -> Rented)' AS Test, @Status AS Status
+EXEC @Status = uspUpdateBikeStatus @TestBike, 'Available'
+SELECT 'Test 5b (-705 booked bike -> Available, stops double booking)' AS Test, @Status AS Status
+
+EXEC @Status = uspUpdateBikeStatus @TestBike2, 'Maintenance'
+SELECT 'Test 6 (0 valid: Available -> Maintenance)' AS Test, @Status AS Status
 
 EXEC @Status = uspUpdateBikeStatus @TestBike2, 'Retired'
-SELECT 'Test 7 (0 valid: Available -> Retired)' AS Test, @Status AS Status
+SELECT 'Test 7 (0 valid: Maintenance -> Retired)' AS Test, @Status AS Status
 
 EXEC @Status = uspUpdateBikeStatus @TestBike2, 'Available'
 SELECT 'Test 8 (-706 retired bike)' AS Test, @Status AS Status
@@ -171,8 +285,4 @@ SELECT 'Test 8 (-706 retired bike)' AS Test, @Status AS Status
 SELECT bike_id, bike_status FROM Motorbike WHERE bike_id IN (@TestBike, @TestBike2)
 
 ROLLBACK
-<<<<<<< HEAD
 GO
-=======
-GO
->>>>>>> 7a9c922c1cdd7e6014f9ea52ba34e8dfe1f62460
