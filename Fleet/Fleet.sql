@@ -171,4 +171,8 @@ SELECT 'Test 8 (-706 retired bike)' AS Test, @Status AS Status
 SELECT bike_id, bike_status FROM Motorbike WHERE bike_id IN (@TestBike, @TestBike2)
 
 ROLLBACK
+<<<<<<< HEAD
 GO
+=======
+GO
+>>>>>>> 7a9c922c1cdd7e6014f9ea52ba34e8dfe1f62460
