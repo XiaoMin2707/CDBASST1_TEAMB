@@ -1,4 +1,4 @@
-/* Purpose of Trigger 2: 
+/* Purpose of Trigger 4: 
 uspReturnMotorbike records a return and calculates its cost. 
 This trigger keeps that record correct even ifsomeone changes BikeRental directly without the SP.
 Areas linked: Returns (cost formula) + Fleet (categoryrates) + Reservations (booking details).  */
