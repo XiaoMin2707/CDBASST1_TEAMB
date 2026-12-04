@@ -2,10 +2,10 @@
 
 
 -- ==================================================
--- Stored Procedure 1: RegisterMember
+-- Stored Procedure 1: uspRegisterMember
 -- Purpose: Register a new member
 -- ==================================================
-CREATE OR ALTER PROC RegisterMember
+CREATE OR ALTER PROC uspRegisterMember
     @mem_nric CHAR(9),
     @mem_name VARCHAR(50),
     @mem_dob SMALLDATETIME,
@@ -101,7 +101,7 @@ END
 GO
 
 -- ==================================================
--- Testing for Stored Procedure 1: RegisterMember
+-- Testing for Stored Procedure 1: uspRegisterMember
 -- ==================================================
 
 -- Display member records before testing
@@ -113,13 +113,13 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
-    @mem_nric = 'S8765432A',
-    @mem_name = 'Tan Wei Ming',
-    @mem_dob = '2000-05-15',
-    @mem_address = 'Blk 123 Clementi Ave 3',
-    @mem_contact = '91234567',
-    @mem_email = 'weiming.test@example.com',
+EXEC @Status = uspRegisterMember
+    @mem_nric = 'S1003000A',
+    @mem_name = 'Chen Li Nong',
+    @mem_dob = '2000-10-03',
+    @mem_address = 'Blk 712 Clementi Ave 9',
+    @mem_contact = '99991003',
+    @mem_email = 'linong.test@example.com',
     @mem_licence_class = '2B'
 
 SELECT @Status AS Status
@@ -135,7 +135,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = NULL,
     @mem_dob = '2000-06-20',
@@ -153,7 +153,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'A8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -171,7 +171,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765432A',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -189,7 +189,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -207,7 +207,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -225,7 +225,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2050-01-01',
@@ -243,7 +243,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -271,11 +271,11 @@ WHERE mem_nric = 'S8765432A'
 GO
 
 -- ==================================================
--- Stored Procedure 2: UpdateMemberDetails
+-- Stored Procedure 2: uspUpdateMemberDetails
 -- Purpose: Update existing member's personal details
 -- ==================================================
 
-CREATE OR ALTER PROC UpdateMemberDetails
+CREATE OR ALTER PROC uspUpdateMemberDetails
     @mem_id CHAR(6),
     @mem_name VARCHAR(50) = NULL,
     @mem_address VARCHAR(100) = NULL,
@@ -328,7 +328,7 @@ END
 GO
 
 -- ==================================================
--- Testing for Stored Procedure 2: UpdateMemberDetails
+-- Testing for Stored Procedure 2: uspUpdateMemberDetails
 -- ==================================================
 
 -- Display member records before testing
@@ -340,9 +340,9 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
-    @mem_name = 'Tan Wei Ming',
+    @mem_name = 'Adam Fan',
     @mem_address = 'Blk 888 Woodlands Ave 1',
     @mem_contact = '98765432',
     @mem_email = 'weiming.updated@example.com',
@@ -361,7 +361,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'XXXXXX',
     @mem_name = 'Test Member'
 
@@ -374,7 +374,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001'
 
 SELECT @Status AS Status
@@ -392,7 +392,7 @@ SELECT @email = mem_email
 FROM Member
 WHERE mem_id = 'M00002'
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_email = @email
 
@@ -405,7 +405,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_email = 'invalidemail'
 
@@ -418,7 +418,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_licence_class = '3'
 
@@ -430,7 +430,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_contact = '91112222'
 
@@ -455,11 +455,11 @@ WHERE mem_id = 'M00001'
 GO
 
 -- ==================================================
--- Stored Procedure 3: UpdateMemberStatus
+-- Stored Procedure 3: uspUpdateMemberStatus
 -- Purpose: Update membership status and effective date
 -- ==================================================
 
-CREATE OR ALTER PROCEDURE UpdateMemberStatus
+CREATE OR ALTER PROCEDURE uspUpdateMemberStatus
     @mem_id CHAR(6),
     @mem_status VARCHAR(15)
 AS
@@ -511,7 +511,7 @@ END
 GO
 
 -- ==================================================
--- Testing for Stored Procedure 3: UpdateMemberStatus
+-- Testing for Stored Procedure 3: uspUpdateMemberStatus
 -- ==================================================
 
 -- Display member records before testing
@@ -525,8 +525,8 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
-    @mem_id = 'M00001',
+EXEC @Status = uspUpdateMemberStatus
+    @mem_id = 'M00002',
     @mem_status = 'Active'
 
 SELECT @Status AS Status
@@ -544,7 +544,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'XXXXXX',
     @mem_status = 'Active'
 
@@ -557,7 +557,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Suspended'
 
@@ -570,7 +570,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Active'
 
@@ -583,7 +583,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = NULL
 
@@ -596,7 +596,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Discontinued'
 
@@ -615,7 +615,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Pending'
 
@@ -642,3 +642,9 @@ SELECT mem_id, mem_name, mem_status,
 FROM Member
 WHERE mem_id = 'M00001'
 GO
+
+
+
+
+
+
