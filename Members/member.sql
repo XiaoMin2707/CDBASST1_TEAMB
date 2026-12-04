@@ -1,11 +1,12 @@
+
 -- Yap Jia Xuan S10272963E T03 ---
 
 
 -- ==================================================
--- Stored Procedure 1: RegisterMember
+-- Stored Procedure 1: uspRegisterMember
 -- Purpose: Register a new member
 -- ==================================================
-CREATE OR ALTER PROC RegisterMember
+CREATE OR ALTER PROC uspRegisterMember
     @mem_nric CHAR(9),
     @mem_name VARCHAR(50),
     @mem_dob SMALLDATETIME,
@@ -101,7 +102,7 @@ END
 GO
 
 -- ==================================================
--- Testing for Stored Procedure 1: RegisterMember
+-- Testing for Stored Procedure 1: uspRegisterMember
 -- ==================================================
 
 -- Display member records before testing
@@ -113,7 +114,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765432A',
     @mem_name = 'Tan Wei Ming',
     @mem_dob = '2000-05-15',
@@ -135,7 +136,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = NULL,
     @mem_dob = '2000-06-20',
@@ -153,7 +154,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'A8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -171,7 +172,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765432A',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -189,7 +190,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -207,7 +208,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -225,7 +226,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2050-01-01',
@@ -243,7 +244,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = RegisterMember
+EXEC @Status = uspRegisterMember
     @mem_nric = 'S8765433B',
     @mem_name = 'Lim Jia Hui',
     @mem_dob = '2000-06-20',
@@ -271,11 +272,11 @@ WHERE mem_nric = 'S8765432A'
 GO
 
 -- ==================================================
--- Stored Procedure 2: UpdateMemberDetails
+-- Stored Procedure 2: uspUpdateMemberDetails
 -- Purpose: Update existing member's personal details
 -- ==================================================
 
-CREATE OR ALTER PROC UpdateMemberDetails
+CREATE OR ALTER PROC uspUpdateMemberDetails
     @mem_id CHAR(6),
     @mem_name VARCHAR(50) = NULL,
     @mem_address VARCHAR(100) = NULL,
@@ -328,7 +329,7 @@ END
 GO
 
 -- ==================================================
--- Testing for Stored Procedure 2: UpdateMemberDetails
+-- Testing for Stored Procedure 2: uspUpdateMemberDetails
 -- ==================================================
 
 -- Display member records before testing
@@ -340,7 +341,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_name = 'Tan Wei Ming',
     @mem_address = 'Blk 888 Woodlands Ave 1',
@@ -361,7 +362,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'XXXXXX',
     @mem_name = 'Test Member'
 
@@ -374,7 +375,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001'
 
 SELECT @Status AS Status
@@ -392,7 +393,7 @@ SELECT @email = mem_email
 FROM Member
 WHERE mem_id = 'M00002'
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_email = @email
 
@@ -405,7 +406,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_email = 'invalidemail'
 
@@ -418,7 +419,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_licence_class = '3'
 
@@ -430,7 +431,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberDetails
+EXEC @Status = uspUpdateMemberDetails
     @mem_id = 'M00001',
     @mem_contact = '91112222'
 
@@ -455,11 +456,11 @@ WHERE mem_id = 'M00001'
 GO
 
 -- ==================================================
--- Stored Procedure 3: UpdateMemberStatus
+-- Stored Procedure 3: uspUpdateMemberStatus
 -- Purpose: Update membership status and effective date
 -- ==================================================
 
-CREATE OR ALTER PROCEDURE UpdateMemberStatus
+CREATE OR ALTER PROCEDURE uspUpdateMemberStatus
     @mem_id CHAR(6),
     @mem_status VARCHAR(15)
 AS
@@ -511,7 +512,7 @@ END
 GO
 
 -- ==================================================
--- Testing for Stored Procedure 3: UpdateMemberStatus
+-- Testing for Stored Procedure 3: uspUpdateMemberStatus
 -- ==================================================
 
 -- Display member records before testing
@@ -525,7 +526,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Active'
 
@@ -544,7 +545,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'XXXXXX',
     @mem_status = 'Active'
 
@@ -557,7 +558,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Suspended'
 
@@ -570,7 +571,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Active'
 
@@ -583,7 +584,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = NULL
 
@@ -596,7 +597,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Discontinued'
 
@@ -615,7 +616,7 @@ GO
 
 DECLARE @Status INT
 
-EXEC @Status = UpdateMemberStatus
+EXEC @Status = uspUpdateMemberStatus
     @mem_id = 'M00001',
     @mem_status = 'Pending'
 
@@ -642,3 +643,134 @@ SELECT mem_id, mem_name, mem_status,
 FROM Member
 WHERE mem_id = 'M00001'
 GO
+
+
+-- ==================================================
+-- View: Member Rental History
+-- Purpose: Allow members to view their own past rentals
+-- ==================================================
+CREATE OR ALTER VIEW dbo.vwMemberRentalHistory
+AS
+    SELECT
+        R.rent_id AS RentalID,
+        R.rent_memberid AS MemberID,
+        R.rent_start_date AS StartDate,
+        R.rent_return_date AS ReturnDate,
+        R.rent_duration AS RentalDuration,
+        B.bike_brand AS BikeBrand,
+        B.bike_model AS BikeModel,
+        C.cat_engine_cc AS BikeCategory,
+        S.stat_address AS StationAddress,
+        S.stat_zone AS StationZone,
+        R.rent_extra_km AS ExtraKM,
+        R.rent_total_cost AS TotalCost
+    FROM BikeRental R
+    INNER JOIN Motorbike B
+        ON R.rent_bikeid = B.bike_id
+    INNER JOIN BikeStation S
+        ON B.bike_station = S.stat_id
+    INNER JOIN BikeCategory C
+        ON B.bike_category = C.cat_id
+    -- Display only the current member's past rentals
+    WHERE R.rent_memberid = USER_NAME()
+        AND R.rent_total_cost <> 0
+GO
+
+-- ==================================================
+-- Security Permissions
+-- ==================================================
+-- Create database users for testing
+-- The following users have already been created.
+-- Uncomment only when setting up a new database environment.
+--IF USER_ID('M00002') IS NULL
+    --CREATE USER M00002 WITHOUT LOGIN
+--IF USER_ID('M00005') IS NULL
+    --CREATE USER M00005 WITHOUT LOGIN
+--GO
+
+-- Allow members to access the View
+GRANT SELECT ON dbo.vwMemberRentalHistory TO M00002
+GRANT SELECT ON dbo.vwMemberRentalHistory TO M00005
+GO
+
+-- Prevent members from accessing the original tables
+DENY SELECT ON dbo.Member TO M00002, M00005
+DENY SELECT ON dbo.BikeRental TO M00002, M00005
+DENY SELECT ON dbo.Motorbike TO M00002, M00005
+DENY SELECT ON dbo.BikeStation TO M00002, M00005
+DENY SELECT ON dbo.BikeCategory TO M00002, M00005
+GO
+
+-- ==================================================
+-- Testing for View: Member Rental History
+-- ==================================================
+
+-- Test 1: Member M00002 views own rental history
+-- Expected result: 2 rental records
+EXECUTE AS USER = 'M00002'
+SELECT * FROM dbo.vwMemberRentalHistory
+REVERT
+GO
+
+-- Test 2: Member M00005 views own rental history
+-- Expected result: 2 rental records
+EXECUTE AS USER = 'M00005'
+SELECT * FROM dbo.vwMemberRentalHistory
+REVERT
+GO
+
+-- Test 3: Attempt to view another member's rental history
+-- Expected result: No records returned
+EXECUTE AS USER = 'M00002'
+SELECT * FROM dbo.vwMemberRentalHistory
+WHERE MemberID = 'M00005'
+REVERT
+GO
+
+-- Test 4: Attempt to access BikeRental table directly
+-- Expected result: Permission denied
+EXECUTE AS USER = 'M00002'
+SELECT * FROM dbo.BikeRental
+GO
+REVERT
+GO
+
+-- Test 5: Attempt to access Member table directly
+-- Expected result: Permission denied
+EXECUTE AS USER = 'M00002'
+SELECT * FROM dbo.Member
+GO
+REVERT
+GO
+
+-- Test 6: Administrator accesses members-only view
+-- Expected result: No records returned when current user is dbo
+SELECT USER_NAME() AS CurrentUser
+SELECT * FROM dbo.vwMemberRentalHistory
+GO
+
+-- Test 7: Check for ongoing rental records
+-- Expected result: Identify rentals with zero total cost
+-- Actual result: No records found in current sample data
+
+SELECT rent_id, rent_memberid, rent_total_cost
+FROM BikeRental
+WHERE rent_total_cost = 0
+GO
+
+-- Test 8: Identify members without completed rental history
+-- Purpose: Identify members who have no completed rentals
+-- Expected result: Display members without completed rentals
+-- Actual result: M00001 and M00007
+
+SELECT mem_id, mem_name
+FROM Member
+WHERE NOT EXISTS (
+    SELECT *
+    FROM BikeRental
+    WHERE rent_memberid = Member.mem_id
+    AND rent_total_cost <> 0
+)
+GO
+
+>>>>>>>>> Temporary merge branch 2

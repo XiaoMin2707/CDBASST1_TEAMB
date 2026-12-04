@@ -5,7 +5,7 @@
 -- View: Member Rental History
 -- Purpose: Allow members to view their own past rentals
 -- ==================================================
-CREATE OR ALTER VIEW vwMemberRentalHistory
+CREATE OR ALTER VIEW dbo.vwMemberRentalHistory
 AS
     SELECT
         R.rent_id AS RentalID,
@@ -15,8 +15,10 @@ AS
         R.rent_duration AS RentalDuration,
         B.bike_brand AS BikeBrand,
         B.bike_model AS BikeModel,
+        C.cat_engine_cc AS BikeCategory,
         S.stat_address AS StationAddress,
         S.stat_zone AS StationZone,
+        R.rent_extra_km AS ExtraKM,
         R.rent_total_cost AS TotalCost
 
     FROM BikeRental R
@@ -27,9 +29,12 @@ AS
     INNER JOIN BikeStation S
         ON B.bike_station = S.stat_id
 
+    INNER JOIN BikeCategory C
+        ON B.bike_category = C.cat_id
+
     -- Display only the current member's past rentals
     WHERE R.rent_memberid = USER_NAME()
-        AND R.rent_return_date <= GETDATE()
+        AND R.rent_total_cost <> 0
 GO
 
 -- ==================================================
@@ -37,12 +42,16 @@ GO
 -- ==================================================
 
 -- Create database users for testing
-IF USER_ID('M00002') IS NULL
-    CREATE USER M00002 WITHOUT LOGIN
+-- The following users have already been created.
+-- Uncomment only when setting up a new database environment.
 
-IF USER_ID('M00005') IS NULL
-    CREATE USER M00005 WITHOUT LOGIN
-GO
+--IF USER_ID('M00002') IS NULL
+    --CREATE USER M00002 WITHOUT LOGIN
+
+--IF USER_ID('M00005') IS NULL
+    --CREATE USER M00005 WITHOUT LOGIN
+--GO
+
 
 -- Allow members to access the View
 GRANT SELECT ON dbo.vwMemberRentalHistory TO M00002
@@ -116,4 +125,46 @@ SELECT * FROM dbo.Member
 GO
 
 REVERT
+GO
+
+
+-- Test 6: Administrator accesses members-only view
+-- Expected result: No records returned when current user is dbo
+
+SELECT USER_NAME() AS CurrentUser
+
+SELECT * FROM dbo.vwMemberRentalHistory
+GO
+
+-- Test 7: Check for ongoing rental records
+-- Expected result: Identify rentals with zero total cost
+-- Actual result: No records found in current sample data
+-- Limitation: Ongoing rental exclusion cannot be directly tested using the current sample data
+
+SELECT rent_id, rent_memberid, rent_total_cost
+FROM BikeRental
+WHERE rent_total_cost = 0
+GO
+
+-- Test 8: Identify members without completed rental history
+-- Purpose: Identify members who have no completed rentals
+-- Expected result: Display members without completed rentals
+-- Actual result: M00001 and M00007
+
+
+SELECT mem_id, mem_name
+FROM Member
+WHERE NOT EXISTS (
+    SELECT *
+    FROM BikeRental
+    WHERE rent_memberid = Member.mem_id
+    AND rent_total_cost <> 0
+)
+GO
+
+-- Check whether the identified members exist as database users
+-- Actual result: NULL for both members
+
+SELECT USER_ID('M00001') AS DatabaseUserID
+SELECT USER_ID('M00007') AS DatabaseUserID
 GO
