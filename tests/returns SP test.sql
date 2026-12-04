@@ -1,5 +1,5 @@
 /**==============================================================**/
-/**  TEST CALLS - uspReturnMotorbike (Si Yu)                     **/
+/**  TEST CALLS - uspReturnMotorbike (Siyu)                     **/
 /**  Run everything below in one go so the variables carry over. **/
 /**==============================================================**/
 
@@ -7,24 +7,14 @@ USE MBikeRental
 GO
 
 DECLARE @Status INT, @ExtraKm INT, @HoursLate DECIMAL(8,2), @TotalCost SMALLMONEY,
-        @TestRentID INT, @NoCatRentID INT
+        @TestRentID INT
 
 -- Test data 1: unreturned 2-day rental on B0008 (C1: $50/day, $0.20/km, $5/hr late)
--- Placeholders: return date = start date, extra km = 0, total cost = 0
+-- Placeholders (same as uspCreateReservation): return date = '2079-06-06', extra km = 0, total cost = 0
 INSERT INTO BikeRental (rent_start_date, rent_duration, rent_return_date,
                         rent_extra_km, rent_total_cost, rent_memberid, rent_bikeid)
-VALUES ('2026/11/19 9:00 AM', 2, '2026/11/19 9:00 AM', 0, 0, 'M00002', 'B0008')
+VALUES ('2026/11/19 9:00 AM', 2, '2079-06-06', 0, 0, 'M00002', 'B0008')
 SET @TestRentID = SCOPE_IDENTITY()
-
--- Test data 2: a motorbike with no category, and an unreturned rental on it (for Test 8)
-INSERT INTO Motorbike (bike_id, bike_plate_number, bike_brand, bike_model,
-                       bike_engine_cc, bike_status, bike_category, bike_station)
-VALUES ('B0099', 'FZZ9999Z', 'Test', 'No Category', 100, 'Available', NULL, 'S01')
-
-INSERT INTO BikeRental (rent_start_date, rent_duration, rent_return_date,
-                        rent_extra_km, rent_total_cost, rent_memberid, rent_bikeid)
-VALUES ('2026/11/19 9:00 AM', 1, '2026/11/19 9:00 AM', 0, 0, 'M00002', 'B0099')
-SET @NoCatRentID = SCOPE_IDENTITY()
 
 PRINT '--- Test 1 (fail, -500): rental ID not supplied ---'
 EXEC @Status = uspReturnMotorbike NULL, '2026/11/20 8:30 PM', 70,
@@ -41,7 +31,7 @@ EXEC @Status = uspReturnMotorbike 1, '2026/11/20 8:30 PM', 70,
      @ExtraKm OUTPUT, @HoursLate OUTPUT, @TotalCost OUTPUT
 PRINT 'Status: ' + CAST(@Status AS VARCHAR(5))
 
-PRINT '--- Test 4 (fail, -503: return before the start time ---'
+PRINT '--- Test 4 (fail, -503): return before the start time ---'
 EXEC @Status = uspReturnMotorbike @TestRentID, '2026/11/19 8:00 AM', 70,
      @ExtraKm OUTPUT, @HoursLate OUTPUT, @TotalCost OUTPUT
 PRINT 'Status: ' + CAST(@Status AS VARCHAR(5))
@@ -62,9 +52,12 @@ EXEC @Status = uspReturnMotorbike @TestRentID, '2026/11/20 8:30 PM', 296,
 PRINT 'Status: ' + CAST(@Status AS VARCHAR(5))
 
 PRINT '--- Test 8 (fail, -507): motorbike has no category ---'
-EXEC @Status = uspReturnMotorbike @NoCatRentID, '2026/11/20 8:30 PM', 10,
+-- Temporarily remove B0008's category, run the test, then put it back
+UPDATE Motorbike SET bike_category = NULL WHERE bike_id = 'B0008'
+EXEC @Status = uspReturnMotorbike @TestRentID, '2026/11/20 8:30 PM', 70,
      @ExtraKm OUTPUT, @HoursLate OUTPUT, @TotalCost OUTPUT
 PRINT 'Status: ' + CAST(@Status AS VARCHAR(5))
+UPDATE Motorbike SET bike_category = 'C1' WHERE bike_id = 'B0008'
 
 PRINT '--- Test 9 (VALID, 0): 70 km, returned 8:30pm on the due date ---'
 PRINT '    Expected: 2 x $50 + 30 km x $0.20 + 1.5 hrs x $5 = $113.50'
@@ -87,7 +80,4 @@ SELECT rent_id, rent_start_date, rent_duration, rent_return_date,
 FROM BikeRental
 WHERE rent_id = @TestRentID
 
--- Remove the no-category test data so it does not affect other members' work
-DELETE FROM BikeRental WHERE rent_id = @NoCatRentID
-DELETE FROM Motorbike WHERE bike_id = 'B0099'
 GO
