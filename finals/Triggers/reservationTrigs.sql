@@ -17,8 +17,6 @@ GO
 
 
 DROP TRIGGER IF EXISTS trigSetBikeNotAvailableReservation
---DO NOT KEEP THIS IN FINAL SUBMISSION, THIS IS JUST TO DELETE THE OLD TRIGGERS WHICH HAVE BEEN REMOVED, RUNNING IT ONCE WILL SUFFICE
---DROP TRIGGER IF EXISTS trigPreventDoubleBooking   -- earlier version (replaced)
 GO
 
 CREATE TRIGGER trigSetBikeNotAvailableReservation
@@ -105,9 +103,6 @@ GO
 
 
 DROP TRIGGER IF EXISTS trigCancelReservation
---DO NOT KEEP THIS IN FINAL SUBMISSION, THIS IS JUST TO DELETE THE OLD TRIGGERS WHICH HAVE BEEN REMOVED, RUNNING IT ONCE WILL SUFFICE
---DROP TRIGGER IF EXISTS trigProtectRentalHistory           -- old Trigger 3 (merged) 
---DROP TRIGGER IF EXISTS trigSetBikeAvailableCancellation   -- old Trigger 2 (merged)
 GO
 
 CREATE TRIGGER trigCancelReservation
