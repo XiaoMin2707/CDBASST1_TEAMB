@@ -773,8 +773,4 @@ WHERE NOT EXISTS (
 )
 GO
 
--- Check whether the identified members exist as database users
--- Actual result: NULL for both members
-SELECT USER_ID('M00001') AS DatabaseUserID
-SELECT USER_ID('M00007') AS DatabaseUserID
-GO
+>>>>>>>>> Temporary merge branch 2
